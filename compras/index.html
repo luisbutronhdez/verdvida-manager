@@ -13,17 +13,17 @@ dialog{border:0;padding:0;background:transparent;color:inherit;width:min(100%,56
 
 /* Compact shopping-first view */
 .top{padding:14px 2px 12px}.brand{font-size:25px}.hero{border-radius:18px;padding:15px 18px}.hero-value{font-size:34px;margin:2px 0 10px}.hero-grid{padding-top:10px}.hero-grid b{font-size:16px}.bar{margin-top:12px;height:5px}.heading{margin:20px 0 7px}.heading h1{font-size:20px}.guide{font-size:14px;color:#617365;margin:0 0 14px}.group{margin-top:15px}.group h2{font-size:14px}.item{min-height:56px}.name{font-size:16px}.check{font-size:16px}.controls{margin-bottom:9px}.chip{font-size:14px;padding:7px 12px}.field label{font-size:14px}.sheet-head p{font-size:14px}.optional{margin-top:15px}.optional summary{font-size:14px;color:var(--green);font-weight:650;cursor:pointer;padding:8px 0}.optional>div{margin-top:10px}.note{font-size:13px}.sheet{padding-top:20px}.search{font-size:16px}.filter{font-size:15px}.guide{line-height:1.4}.nav button{font-size:13px}.item .arrow{color:#748970}
-</style>
+.cloudstrip{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin:12px 0 0}.cloudstrip .state{flex:1;font-size:13px;color:var(--muted);line-height:1.35}.cloudbtn{border:0;border-radius:8px;color:var(--green);background:var(--soft);padding:9px 10px;font-size:13px;font-weight:700;white-space:nowrap}.cloudlink{border:0;background:none;color:var(--green);font-size:13px;padding:7px 0;font-weight:650}.auth-error{font-size:13px;color:#a84b3b;margin:9px 0}.cloudstrip[data-state="ok"] .state{color:#426c3e}.cloudstrip[data-state="error"] .state{color:#a84b3b}</style>
 </head>
 <body>
 <noscript><p style="padding:16px;background:#fff4e5;color:#623d1b;font-weight:700">Esta demo necesita JavaScript. Ábrela en tu navegador.</p></noscript><main class="wrap">
-<header class="top"><div><div class="brand">Ver<em>D</em>vida</div><small>Compras y costos · guardado local</small></div><div class="date" id="today"></div></header>
+<header class="top"><div><div class="brand">Ver<em>D</em>vida</div><small>Compras y costos</small></div><div class="date" id="today"></div></header>
 <section class="hero">
 <div class="hero-label">Gastado hoy</div><div class="hero-value" id="total">$0.00</div>
 <div class="hero-grid"><div><span>Productos comprados</span><b id="bought">0 de 27</b></div><div><span>Pendientes</span><b id="pending">27</b></div></div>
 <div class="bar" aria-hidden="true"><i id="progress" style="width:0%"></i></div>
 </section>
-<section id="shopping">
+<div class="cloudstrip" id="cloudstrip"><div class="state" id="cloudstatus">Guardado en este dispositivo</div><button class="cloudbtn" id="cloudButton">Conectar nube</button><button class="cloudlink hidden" id="cloudLogout">Salir</button></div><section id="shopping">
 <div class="heading"><h1>¿Qué compraste?</h1></div><p class="guide">Toca un producto, captura la cantidad y el precio total.</p>
 <div class="controls"><input class="search" id="search" type="search" placeholder="Buscar producto…" aria-label="Buscar producto"><select class="filter" id="status" aria-label="Estado"><option value="all">Todos</option><option value="pending">Pendientes</option><option value="done">Comprados</option></select></div>
 <div class="chips" id="categories"></div>
@@ -32,7 +32,7 @@ dialog{border:0;padding:0;background:transparent;color:inherit;width:min(100%,56
 <section id="history" class="hidden">
 <div class="heading"><h1>Historial</h1><button class="plain" id="export">Exportar CSV</button></div>
 <div class="subhead" id="historySummary"></div><div id="historyList"></div>
-<div class="history-actions"><button class="secondary" id="newList">Nueva lista</button><button class="secondary" id="import">Importar respaldo CSV</button><input class="hidden" id="importFile" type="file" accept=".csv,text/csv"></div><div class="note">Los registros se guardan en este navegador. La sincronización con Supabase está pendiente. Exporta un respaldo antes de cambiar de dispositivo.</div>
+<div class="history-actions"><button class="secondary" id="newList">Nueva lista</button><button class="secondary" id="import">Importar respaldo CSV</button><input class="hidden" id="importFile" type="file" accept=".csv,text/csv"></div><div class="note">Conecta tu cuenta para sincronizar las compras entre tus dispositivos. El CSV funciona como respaldo.</div>
 </section>
 </main>
 <nav class="nav" aria-label="Navegación principal">
@@ -50,7 +50,9 @@ dialog{border:0;padding:0;background:transparent;color:inherit;width:min(100%,56
 <div class="field" style="margin-top:13px"><label>Dinero utilizado</label><div class="source-row"><label><input type="radio" name="source" value="VerDvida" checked> VerDvida</label><label><input type="radio" name="source" value="Personal"> Personal</label></div></div></details>
 <button class="primary" id="save" type="submit">Guardar compra</button><button class="delete hidden" type="button" id="delete">Eliminar registro</button>
 </form></dialog>
+<dialog id="authDialog"><form class="sheet" id="authForm"><div class="handle"></div><div class="sheet-head"><div><h2>Conectar a VerDvida</h2><p>Ingresa con tu cuenta de Supabase Auth.</p></div><button type="button" class="close" id="authClose" aria-label="Cerrar">×</button></div><div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:13px"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required></div><div id="authError" class="auth-error" role="status"></div><button class="primary" id="authSubmit" type="submit">Iniciar sesión</button></form></dialog>
 <div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 'use strict';
 const CATS=['Frutas y verduras','Abarrotes','Lácteos','Bebidas','Desechables','Limpieza','Otros'];
@@ -71,7 +73,7 @@ const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String
 const today=()=>localDay(new Date());
 const dateLabel=s=>new Date(s+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}
+function persist(){if(cloudReady){cloudDirty=true;cacheCloud();if(cloudConflict){setCloudStatus('Cambios pendientes. Exporta tu respaldo antes de recargar.','error','Resolver');}else{setCloudStatus('Guardando cambios…','sync','Guardando…');void syncCloud();}}else{try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 let activeCat='Todas',editId=null,editingItem=null,toastTimer;
 function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
@@ -100,7 +102,7 @@ function save(e){e.preventDefault();let q=Number($('qty').value),amount=Number($
  if(!item&&!old){let name=$('product').value.trim();if(!name){$('product').focus();return;}item=state.items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!item){item={id:uid(),name,cat:$('category').value,unit,stock:''};state.items.push(item);}}
  let p={id:old?.id||uid(),itemId:item?.id||old.itemId,name:item?.name||old.name,cat:item?.cat||old.cat,qty:q,amount:Math.round(amount*100)/100,unit,vendor:$('vendor').value.trim(),source:document.querySelector('input[name="source"]:checked').value,day:old?.day||today(),created:old?.created||Date.now()};
  if(old){state.purchases=state.purchases.map(x=>x.id===old.id?p:x);}else{state.purchases.push(p);state.done[p.itemId]=p.id;}
- persist();$('dialog').close();render();notify(storageOK?'Compra guardada · '+money(p.amount):'Registrado temporalmente; exporta el CSV.');}
+ persist();$('dialog').close();render();notify(cloudReady?'Compra registrada · '+money(p.amount):(storageOK?'Compra guardada localmente · '+money(p.amount):'Registrado temporalmente; exporta el CSV.'));}
 function remove(){if(!editId||!confirm('¿Eliminar este registro de compra?'))return;const p=state.purchases.find(x=>x.id===editId);state.purchases=state.purchases.filter(x=>x.id!==editId);if(p&&state.done[p.itemId]===p.id)delete state.done[p.itemId];persist();$('dialog').close();render();notify('Registro eliminado');}
 function csvCell(x){let s=String(x??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function exportCSV(){if(!state.purchases.length){notify('Aún no hay compras para exportar.');return;}let rows=[['Fecha','Producto','Categoría','Cantidad','Unidad','Importe MXN','Costo unitario MXN','Proveedor','Origen del dinero'],...state.purchases.map(p=>[p.day,p.name,p.cat,p.qty,p.unit,p.amount.toFixed(2),(p.amount/p.qty).toFixed(4),p.vendor,p.source])];let blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='VerDvida_Compras_'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('CSV generado');}
@@ -131,7 +133,73 @@ $('import').onclick=()=>$('importFile').click();$('importFile').onchange=e=>impo
 for(const c of CATS){const o=el('option','',c);o.value=c;$('category').append(o);}
 $('search').addEventListener('input',renderList);$('status').addEventListener('change',renderList);$('shoppingTab').onclick=()=>tab('shopping');$('historyTab').onclick=()=>tab('history');$('add').onclick=()=>openForm(null,null);$('closeForm').onclick=()=>$('dialog').close();$('purchaseForm').onsubmit=save;$('delete').onclick=remove;$('qty').oninput=calc;$('amount').oninput=calc;$('unit').onchange=calc;$('export').onclick=exportCSV;
 $('newList').onclick=()=>{if(!Object.keys(state.done).length){notify('La lista ya está pendiente.');return;}if(confirm('¿Empezar una nueva ronda de compras? Se reinicia la lista, pero se conservan todos los registros.')){state.done={};persist();$('status').value='pending';activeCat='Todas';render();tab('shopping');notify('Nueva lista lista para comprar.');}};
+
+const SUPER_URL='https://ecorbqmynjdcrkrvmxhx.supabase.co';
+const SUPER_KEY="sb_publishable_dn6xttpGBnwki9SIz7cVLw_bCBxm-cm";
+const CLOUD_TABLE='verdvida_purchase_workspaces';
+let cloudClient=null,cloudUser=null,cloudReady=false,cloudRev=0,cloudDirty=false,cloudSending=false,cloudConflict=false,cloudConnecting=false;
+const cloudCacheKey=()=>KEY+':account:'+cloudUser.id;
+const clone=x=>JSON.parse(JSON.stringify(x));
+const valid=x=>x&&Array.isArray(x.items)&&Array.isArray(x.purchases)&&x.done&&typeof x.done==='object'&&!Array.isArray(x.done);
+function localData(){try{let x=JSON.parse(localStorage.getItem(KEY));return valid(x)?x:fresh();}catch{return fresh();}}
+function setCloudStatus(message,mode='local',button='Conectar nube'){
+ $('cloudstatus').textContent=message;$('cloudstrip').dataset.state=mode;$('cloudButton').textContent=button;$('cloudButton').disabled=cloudConnecting||cloudSending;
+ $('cloudLogout').classList.toggle('hidden',!cloudUser);
+}
+function cacheCloud(){if(!cloudUser)return;try{localStorage.setItem(cloudCacheKey(),JSON.stringify({state,revision:cloudRev,dirty:cloudDirty}));storageOK=true;}catch{storageOK=false;}}
+function readCache(){try{const c=JSON.parse(localStorage.getItem(cloudCacheKey()));return c&&valid(c.state)?c:null;}catch{return null;}}
+function mergeLocal(remote,local){let result=clone(remote),existing=new Set(result.purchases.map(p=>p.id));for(const p of local.purchases){if(existing.has(p.id))continue;let item=result.items.find(i=>i.name.toLowerCase()===p.name.toLowerCase());if(!item){item={id:uid(),name:p.name,cat:p.cat,unit:p.unit,stock:''};result.items.push(item);}let copy={...p,itemId:item.id};result.purchases.push(copy);existing.add(copy.id);if(copy.day===today())result.done[item.id]=copy.id;}return result;}
+async function readCloud(){const {data,error}=await cloudClient.from(CLOUD_TABLE).select('revision,payload').eq('owner_id',cloudUser.id).maybeSingle();if(error)throw error;if(data&&!valid(data.payload))throw Error('El contenido de la nube no es válido');return data;}
+async function connectCloud(user,{allowImport=false}={}){
+ if(cloudConnecting)return;cloudConnecting=true;cloudUser=user;cloudReady=false;cloudConflict=false;setCloudStatus('Conectando a Supabase…','sync','Conectando…');
+ try{
+  let remote=await readCloud(),cache=readCache();cloudRev=Number(remote?.revision||0);cloudDirty=false;
+  if(cache?.dirty){state=clone(cache.state);cloudDirty=true;if(Number(cache.revision)!==cloudRev){cloudConflict=true;cloudRev=Number(cache.revision);}}
+  else{state=remote?clone(remote.payload):fresh();if(allowImport){const local=localData();let candidates=local.purchases.filter(p=>!state.purchases.some(q=>q.id===p.id));if(candidates.length&&confirm('¿Agregar '+candidates.length+' compras guardadas en este dispositivo a tu cuenta?')){state=mergeLocal(state,local);cloudDirty=true;}}if(!remote)cloudDirty=true;}
+  cloudReady=true;cacheCloud();render();if(cloudConflict){setCloudStatus('Hay cambios en otro dispositivo. Exporta tu respaldo antes de recargar.','error','Resolver');return;}
+ }catch(e){cloudReady=false;setCloudStatus('No se pudo acceder a la nube. Tus registros locales se conservan.','error','Reintentar');return;}
+ finally{cloudConnecting=false;$('cloudButton').disabled=false;}
+ if(cloudDirty)await syncCloud();else setCloudStatus('Sincronizado con tu cuenta','ok','Actualizar');
+}
+async function syncCloud(){
+ if(!cloudReady||cloudSending||cloudConflict||!cloudUser)return;
+ cloudSending=true;setCloudStatus('Guardando en la nube…','sync','Guardando…');
+ try{while(cloudDirty){
+  const payload=clone(state),base=cloudRev;cloudDirty=false;
+  let response;
+  if(base===0)response=await cloudClient.from(CLOUD_TABLE).insert({owner_id:cloudUser.id,revision:1,payload,updated_at:new Date().toISOString()}).select('revision').single();
+  else response=await cloudClient.from(CLOUD_TABLE).update({revision:base+1,payload,updated_at:new Date().toISOString()}).eq('owner_id',cloudUser.id).eq('revision',base).select('revision').maybeSingle();
+  if(response.error){if(response.error.code==='23505'){cloudConflict=true;cloudDirty=true;cacheCloud();break;}throw response.error;}
+  if(!response.data){cloudConflict=true;cloudDirty=true;cacheCloud();break;}
+  cloudRev=Number(response.data.revision);cacheCloud();
+ }
+ if(cloudConflict)setCloudStatus('Cambios en otro dispositivo. Exporta tu respaldo antes de recargar.','error','Resolver');else setCloudStatus('Sincronizado con tu cuenta','ok','Actualizar');
+ }catch{cloudDirty=true;cacheCloud();setCloudStatus('Sin conexión: cambios pendientes de enviar','error','Reintentar');}
+ finally{cloudSending=false;$('cloudButton').disabled=false;}
+}
+async function refreshCloud(){if(cloudConnecting||cloudSending)return;if(!cloudUser){$('authError').textContent='';$('authDialog').showModal();return;}
+ if(!cloudReady){await connectCloud(cloudUser,{allowImport:true});return;}
+ if(cloudConflict){if(!confirm('Recargar la versión en la nube descartará los cambios locales pendientes de esta cuenta. Exporta el CSV primero si todavía no tienes copia. ¿Continuar?'))return;try{localStorage.removeItem(cloudCacheKey());}catch{}cloudDirty=false;cloudConflict=false;await connectCloud(cloudUser);return;}
+ if(cloudDirty){await syncCloud();return;}
+ try{const rev=await readCloud();if(rev&&Number(rev.revision)!==cloudRev){state=clone(rev.payload);cloudRev=Number(rev.revision);cacheCloud();render();}setCloudStatus('Sincronizado con tu cuenta','ok','Actualizar');}catch{setCloudStatus('No se pudo actualizar desde la nube','error','Reintentar');}
+}
+async function login(e){e.preventDefault();if(!cloudClient){$('authError').textContent='La conexión no está disponible. Intenta de nuevo más tarde.';return;}$('authSubmit').disabled=true;$('authError').textContent='';
+ try{const {data,error}=await cloudClient.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});$('authPassword').value='';if(error||!data.user){$('authError').textContent='No se pudo iniciar sesión. Verifica tu correo y contraseña de Supabase.';return;}$('authDialog').close();await connectCloud(data.user,{allowImport:true});}catch{$('authPassword').value='';$('authError').textContent='No fue posible conectar. Revisa tu internet.';}finally{$('authSubmit').disabled=false;}
+}
+async function logout(){if(cloudDirty||cloudSending||cloudConnecting){notify('Sincroniza tus cambios pendientes antes de salir.');return;}if(!cloudUser)return;
+ const {error}=await cloudClient.auth.signOut();if(error){notify('No se pudo cerrar la sesión.');return;}
+ try{localStorage.removeItem(cloudCacheKey());}catch{}cloudUser=null;cloudReady=false;cloudRev=0;cloudDirty=false;state=localData();render();setCloudStatus('Guardado en este dispositivo','local','Conectar nube');
+}
+async function initCloud(){
+ $('cloudButton').onclick=refreshCloud;$('cloudLogout').onclick=logout;$('authForm').onsubmit=login;$('authClose').onclick=()=>{$('authPassword').value='';$('authDialog').close();};
+ if(!window.supabase?.createClient){setCloudStatus('Modo local: conexión no disponible','error','Conectar nube');return;}
+ try{cloudClient=window.supabase.createClient(SUPER_URL,SUPER_KEY,{auth:{storageKey:'verdvida-compras-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const {data,error}=await cloudClient.auth.getSession();if(!error&&data.session?.user)await connectCloud(data.session.user);}catch{setCloudStatus('Modo local: conexión no disponible','error','Conectar nube');}
+ window.addEventListener('online',()=>{if(cloudReady&&cloudDirty&&!cloudConflict)void syncCloud();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudReady&&!cloudDirty&&!cloudSending&&!cloudConflict)void refreshCloud()});
+}
+
 render();
+void initCloud();
 if(!storageOK)notify('El guardado local no está disponible. Exporta tus registros.');
 </script>
 </body></html>
